@@ -63,6 +63,8 @@ describe('saving', () => {
   it('refuses a save based on an old revision, and keeps both texts if the person overwrites', async () => {
     await docs.shareDocument(db, 'maya', id, { email: 'arjun@example.com', role: 'editor' });
     await docs.saveDocument(db, 'arjun', id, { content: text('from Arjun'), baseRevision: 1 });
+    // The same save sent again, because its reply was lost, is not a conflict.
+    expect((await docs.saveDocument(db, 'arjun', id, { content: text('from Arjun'), baseRevision: 1 })).revision).toBe(2);
     expect(await status(docs.saveDocument(db, 'maya', id, { content: text('from Maya'), baseRevision: 1 }))).toBe(409);
     expect((await docs.getDocument(db, 'maya', id)).content).toEqual(text('from Arjun'));
 

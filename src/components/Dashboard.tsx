@@ -24,15 +24,21 @@ export default function Dashboard({ user }: { user: User }) {
     setError('');
     try { await work(); } catch (e) { setError(messageOf(e)); setBusy(''); }
   }
+  function open(id: string) {
+    const url = `/docs/${id}`;
+    router.push(url);
+    // On a bad connection the in-app navigation can stall; a normal page load gets the person there.
+    setTimeout(() => { if (window.location.pathname === '/') window.location.assign(url); }, 5000);
+  }
   const create = () => run('create', async () => {
-    router.push(`/docs/${(await api<{ id: string }>('/api/docs', 'POST')).id}`);
+    open((await api<{ id: string }>('/api/docs', 'POST')).id);
   });
   const importFile = (file: File) => run('import', async () => {
     if (!/\.(txt|md|docx)$/i.test(file.name)) throw new Error('Only .txt, .md and .docx files can be imported.');
     if (file.size > 2 * 1024 * 1024) throw new Error('This file is over the 2 MB limit.');
     const form = new FormData();
     form.set('file', file);
-    router.push(`/docs/${(await api<{ id: string }>('/api/import', 'POST', form)).id}`);
+    open((await api<{ id: string }>('/api/import', 'POST', form)).id);
   });
   const remove = (doc: DocumentSummary) => run('delete', async () => {
     setToDelete(null);

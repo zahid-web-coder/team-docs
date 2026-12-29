@@ -87,8 +87,12 @@ export async function saveDocument(db: Database, userId: string, documentId: str
         WHERE id = $1 AND (revision = $5 OR $6) RETURNING revision, title`,
       [documentId, userId, title, content, input.baseRevision, input.overwrite === true]);
     if (!saved) {
-      const { rows: [current] } = await sql.query<{ name: string }>(
-        'SELECT u.name FROM documents d JOIN users u ON u.id = d.updated_by WHERE d.id = $1', [documentId]);
+      const { rows: [current] } = await sql.query<{ name: string; revision: number; title: string; repeated: boolean }>(
+        `SELECT u.name, d.revision, d.title,
+                d.updated_by = $2 AND d.title = COALESCE($3, d.title) AND d.content = COALESCE($4::jsonb, d.content) AS repeated
+           FROM documents d JOIN users u ON u.id = d.updated_by WHERE d.id = $1`, [documentId, userId, title, content]);
+      // The same save sent again after its reply was lost on the way. It is already stored, so it is not a conflict.
+      if (current?.repeated) return { revision: current.revision, title: current.title };
       throw new AppError(409, `${current?.name ?? 'Someone'} saved a newer version while you were editing.`, 'conflict');
     }
     if (input.overwrite === true) await addVersion(sql, documentId, userId, 'Kept over a newer version');
