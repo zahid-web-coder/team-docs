@@ -20,8 +20,9 @@ No passwords. Pick a user on the sign-in page: **Maya Chen** (owner), **Arjun Ra
 | `ARCHITECTURE.md` | What I prioritized, key decisions, what I left out |
 | `AI_WORKFLOW.md` | AI tools used, what was changed or rejected, how it was verified |
 | `VIDEO_URL.txt` | Link to the walkthrough video |
-| `screenshots/` | Sign-in, documents, editor, sharing, history, view-only |
-| `sample.docx`, `sample.md`, `sample.txt` (in `samples/`) | Files to try the import with |
+| `screenshots.pdf` | Sign-in, documents, editor, sharing, history, view-only |
+
+Inside the zip, `samples/` has a .docx, .md and .txt file to try the import with.
 
 ## Status
 
