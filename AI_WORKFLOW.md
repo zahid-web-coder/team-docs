@@ -22,6 +22,7 @@ I started from the smallest version that would show real access logic, and chose
 | Installed the newest TypeScript | The build failed: this Next.js version could not use it | Pinned TypeScript 5 |
 | Editor area had no text-box role | The browser test could not find it, and a screen reader would not announce it properly | Added the correct role and label |
 | Test compared saved documents as raw text | Failed although the content was right, because Postgres reorders JSON keys | Compares the structure instead |
+| Every new server instance checked and created the tables | On the live site this could block other people's saves. A repeated browser test caught a save that hung | The check runs only when tables are missing, and database calls have time limits |
 | Two saves waiting for the same request | The second could report "saved" too early | Each one now waits until nothing is in flight |
 
 Letting the last save win was also ruled out, because it silently deletes a colleague's text.
@@ -30,5 +31,6 @@ Letting the last save win was also ruled out, because it silently deletes a coll
 
 - **Rules:** 15 automated tests on a real Postgres engine: access for owner, editor, viewer and stranger, conflicts, history, bad files and a forged session cookie.
 - **Whole flows:** 2 browser tests with separate signed-in users, run locally and against the live site.
+- **Load:** 35 saves on a fresh deployment while 25 clients opened and cancelled requests: no errors, slowest save 1.4 seconds.
 - **Interface:** checked in the browser and with screenshots at desktop and narrow widths.
 - **Types and build:** strict TypeScript and a production build before each deployment.

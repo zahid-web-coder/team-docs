@@ -2,6 +2,8 @@ export class RequestError extends Error {
   constructor(public status: number, message: string, public code: string) { super(message); }
 }
 
+const TIMEOUT = 15_000;
+
 /** fetch() for our own API: returns the JSON, or throws an error with a message fit for the screen. */
 export async function api<T = unknown>(url: string, method = 'GET', body?: object): Promise<T> {
   let response: Response;
@@ -11,6 +13,7 @@ export async function api<T = unknown>(url: string, method = 'GET', body?: objec
       method,
       headers: body && !isForm ? { 'Content-Type': 'application/json' } : undefined,
       body: isForm ? body : body && JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT),
     });
   } catch {
     throw new RequestError(0, 'Could not reach the server. Check your connection.', 'offline');
