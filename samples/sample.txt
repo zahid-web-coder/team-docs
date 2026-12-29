@@ -1,0 +1,4 @@
+Plain text sample
+
+Each line becomes a paragraph.
+Symbols like <b> and # stay as they are.
